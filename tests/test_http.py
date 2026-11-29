@@ -124,6 +124,17 @@ def test_operations_audit_routes_have_real_payloads(client, dispute_docket_desk)
     assert len(manifest_edition.json()['changes']) >= 1
 
 
+def test_error_triage_endpoint_lists_evidence_and_routes(client):
+    response = client.get('/api/error-triage')
+    assert response.status_code == 200
+    payload = response.json()
+    assert sum(payload['routes'].values()) == len(payload['cases'])
+    assert any(case['route'] == 'return_to_source' for case in payload['cases'])
+    assert 'holdout' in payload and payload['holdout']['count'] >= 16
+    sample = next(case for case in payload['cases'] if case['key'] == '1701-0701')
+    assert {'reading_impact', 'measured_impact', 'imputation_impact', 'model_residual', 'basis'} <= set(sample)
+
+
 def test_native_evidence_survives_export_and_immutable_release(client):
     dispute_docket = client.get('/api/plan').json()
     rows = dispute_docket['plan']['rows']

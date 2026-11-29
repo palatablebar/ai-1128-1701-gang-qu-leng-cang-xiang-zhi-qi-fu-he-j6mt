@@ -14,6 +14,7 @@
 | M6 | 工位和容量分派 | dispute_queue | `src/berthclock/dispute_queue/service.py` `src/berthclock/dispute_queue/contracts.py` | `tests/test_dispute_queue.py` |
 | M7 | 渠道会计和历史效果回放 | reefer_cases | `src/berthclock/reefer_cases/service.py` `src/berthclock/reefer_cases/contracts.py` | `tests/test_reefer_cases.py` |
 | M8 | 签发事务、重试与归档 | berth_ledger | `src/berthclock/berth_ledger/service.py` `src/berthclock/berth_ledger/contracts.py` | `tests/test_berth_ledger.py` |
+| M9 | 错单整改分流（读数更正与模型偏差归因） | error_triage | `src/berthclock/error_triage/service.py` `src/berthclock/error_triage/contracts.py` | `tests/test_error_triage.py` |
 
 ## 边界复核
 
@@ -31,3 +32,7 @@
 | TRAP-19 | 裁决顺序随输入排序变化 | `src/berthclock/dispute_queue/service.py` | `tests/test_dispute_queue.py::test_trap_19_priority_is_order_independent` |
 | TRAP-23 | 隔离窗边界被重复归档 | `src/berthclock/release_clock/service.py` | `tests/test_release_clock.py::test_trap_23_embargo_membership_is_half_open` |
 | TRAP-26 | 旧版本覆盖签发 | `src/berthclock/berth_ledger/service.py` | `tests/test_berth_ledger.py::test_trap_26_stale_version_preserves_signed_document` |
+| TRAP-61 | 缺回执或实绩不符仍按错单归因 | `src/berthclock/error_triage/service.py` | `tests/test_error_triage.py::test_gate_missing_receipt_for_either_edition_holds` |
+| TRAP-62 | 补值被当成实测更正 | `src/berthclock/error_triage/service.py` | `tests/test_error_triage.py::test_imputation_is_never_counted_as_measured_correction` |
+| TRAP-63 | 单票相抵掩盖同类模型低估 | `src/berthclock/error_triage/service.py` | `tests/test_error_triage.py::test_systematic_bias_routes_model_residual_cases_to_retrain` |
+| TRAP-64 | 输入顺序改变分流去向 | `src/berthclock/error_triage/service.py` | `tests/test_error_triage.py::test_order_permutation_keeps_every_route_identical` |

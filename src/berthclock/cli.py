@@ -18,6 +18,7 @@ def build_parser():
     commands = parser.add_subparsers(dest='task', required=True)
     commands.add_parser('inbox', help='接收和隔离统计')
     commands.add_parser('backcheck', help='按时间窗口对比历史基线')
+    commands.add_parser('triage', help='错单整改分流：复训、退回单据源或待核')
     commands.add_parser('history', help='查看签发历史')
     detail = commands.add_parser('ticket', help='查看单据的模型和复核证据')
     detail.add_argument('key')
@@ -57,6 +58,8 @@ def run(args):
         return dispute_docket_desk.survey()
     if args.task == 'backcheck':
         return dispute_docket_desk.double_sign_review_report.serialize()
+    if args.task == 'triage':
+        return dispute_docket_desk.error_triage_report().serialize()
     if args.task == 'ticket':
         result = dispute_docket_desk.detail(args.key)
         if result is None:

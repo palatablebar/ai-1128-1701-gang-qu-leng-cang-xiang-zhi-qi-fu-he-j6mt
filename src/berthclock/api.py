@@ -159,6 +159,10 @@ def create_app(dispute_docket_desk=None, demurrage_register=None):
     def validation():
         return dispute_docket_desk.double_sign_review_report.serialize()
 
+    @app.get('/api/error-triage')
+    def error_triage():
+        return dispute_docket_desk.error_triage_report().serialize()
+
     @app.get('/api/plan.csv')
     def csv_plan(budget: int = Query(DEFAULT_BUDGET, ge=0, le=150)):
         body = export_dispute_docket_csv(dispute_docket_desk.dispute_docket(budget))

@@ -22,6 +22,7 @@ class DisputeDocketDesk:
     def __init__(self, records=ROOT / 'sample_data', reefer_revision_window=None):
         self.reefer_revision_window = reefer_revision_window or ReeferRevisionWindow(VALIDATION_START, EVALUATION_END, FREEZE, EMBARGO_HOURS)
         self.reefer_ticket_intake, gate_release_slips, self.gate_release_slip_rejections = load_reefer_ticket_packet(records)
+        self.gate_release_slips = gate_release_slips
         self.reefer_ticket_population = reconstruct_reefer_ticket_history(self.reefer_ticket_intake.records, gate_release_slips, self.reefer_revision_window)
         self.berth_assessment_model = fit(self.reefer_ticket_population.berth_assessment_training)
         self.double_sign_review_report = replay_dispute_docket(self.berth_assessment_model, self.reefer_ticket_population.double_sign_review_holdout)
@@ -105,3 +106,9 @@ class DisputeDocketDesk:
         from .dispute_queue.service import scenario
         dispute_docket_candidates = [propose_dispute_docket_line(row, self.forecasts[key], self.reefer_revision_window.reefer_revision_frozen_at) for key, row in self.active_reefer_tickets.items()]
         return scenario(dispute_docket_candidates, self.dispute_docket_capacity(before), self.dispute_docket_capacity(after))
+
+    def error_triage_report(self):
+        from .error_triage.service import triage_error_orders
+        return triage_error_orders(
+            self.berth_assessment_model, self.reefer_ticket_intake.records, self.gate_release_slips,
+            self.reefer_revision_window, self.reefer_ticket_population.double_sign_review_holdout)
